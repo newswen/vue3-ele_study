@@ -1,5 +1,7 @@
 <script setup>
 import {ref, computed} from "vue";
+// 导入pinia中共享的状态
+import {allCounterStore} from "@/stores"
 // 定义侧边栏数据来源
 const list = ref([{
   path: '/home',
@@ -56,18 +58,25 @@ const handleOpen = (key, keyPath) => {
 const handleClose = (key, keyPath) => {
   console.log(key, keyPath)
 }
+const store = allCounterStore()
+// 动态计算侧边栏的宽度
+const asideWidth = computed(() => {
+  return store.state.isAsideCollapse ? '60px' : '160px'
+})
 </script>
 
 <template>
-  <el-aside class="tac">
+  <el-aside class="tac" :width="asideWidth">
     <el-menu
         background-color="#545c64"
         class="el-menu"
         text-color="#fff"
+        :collapse="store.state.isAsideCollapse"
+        :collapse-transition="false"
         @open="handleOpen"
         @close="handleClose"
     >
-      <h3>通用后台管理系统</h3>
+      <h3>{{ store.state.isAsideCollapse ? '后台' : '通用后台管理系统' }}</h3>
       <!--这里使用无子菜单的集合数据noChildren进行填充-->
       <el-menu-item v-for="item in noChildren" :index="item.path" :key="item.path">
         <el-icon>
@@ -97,7 +106,6 @@ const handleClose = (key, keyPath) => {
 <style scoped>
 
 .tac {
-  width: 160px;
   height: 100vh;
   text-align: center;
   background: #545c64;
